@@ -54,7 +54,7 @@ header .btn:last-child{justify-self:end}
 
 /* FOOTER: mirror header, nempel di bawah, @ Mixe halo hitam(light)/putih(dark) */
 
-.footer{position:fixed;bottom:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--grid);z-index:90;padding-bottom:env(safe-area-inset-bottom)}
+.footer{position:fixed;bottom:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--grid);z-index:90;padding-bottom:env(safe-area-inset-bottom);text-decoration:none;cursor:pointer}
 .footer span{font-family:'Fredoka',sans-serif;font-weight:600;font-size:14px;color:var(--bg);text-shadow:1px 1px 0 var(--fg),-1px 1px 0 var(--fg),1px -1px 0 var(--fg),-1px -1px 0 var(--fg)}
 
 
@@ -85,8 +85,9 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 
 
 /* SECTION THE WORK: dasar (dipakai dua mode) */
+/* padding-bottom BESAR = jarak Show Less ke Get in touch (sesuai draf) */
 
-.work{width:100%;max-width:1200px;margin:0 auto;padding:280px 20px 100px;text-align:center}
+.work{width:100%;max-width:1200px;margin:0 auto;padding:280px 20px 360px;text-align:center}
 .work-title{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(26px,4vw,38px);margin-bottom:44px;text-shadow:1px 1px 0 var(--outline),-1px 1px 0 var(--outline),1px -1px 0 var(--outline),-1px -1px 0 var(--outline)}
 .tools{display:flex;justify-content:center;align-items:center;gap:64px;margin-bottom:70px;flex-wrap:wrap}
 .tool{display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -130,11 +131,12 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 
 /* ================================================================
    SECTION KONTAK — BLOK CSS SENDIRI, TERPISAH DARI ATURAN GLOBAL
-   rail ikon & tombol copy POLOS: tanpa border, tanpa outline
+   padding-top BESAR = jarak Show Less ke Get in touch (sesuai draf)
+   chat rata tengah lurus, bubble tidak terpotong
    ================================================================ */
 
-.contact{width:100%;max-width:1200px;margin:0 auto;padding:280px 20px 140px;text-align:center}
-.contact-title{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(26px,4vw,38px);margin-bottom:64px}
+.contact{width:100%;max-width:1200px;margin:0 auto;padding:300px 20px 160px;text-align:center}
+.contact-title{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(26px,4vw,38px);margin-bottom:72px;text-shadow:1px 1px 0 var(--outline),-1px 1px 0 var(--outline),1px -1px 0 var(--outline),-1px -1px 0 var(--outline)}
 .chat{display:flex;justify-content:center;align-items:flex-start;gap:48px;max-width:880px;margin:0 auto}
 .chat-main{flex:1;max-width:620px;display:flex;flex-direction:column;gap:30px;text-align:left;min-width:0}
 .chat-row{display:flex;gap:16px;align-items:flex-start}
@@ -144,8 +146,8 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 .chat-avatar img{width:56px;height:56px;object-fit:contain;display:block}
 .dot{position:absolute;right:-4px;bottom:-4px;width:14px;height:14px;border-radius:50%;background:#23a55a;box-shadow:0 0 0 3px var(--bg)}
 
-.chat-name{font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;margin-bottom:6px}
-.bubble{background:var(--bg);border:3px solid var(--fg);border-radius:16px;padding:14px 18px;font-size:15px;line-height:1.55;max-width:520px}
+.chat-name{font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;margin-bottom:6px;text-shadow:1px 1px 0 var(--outline),-1px 1px 0 var(--outline),1px -1px 0 var(--outline),-1px -1px 0 var(--outline)}
+.bubble{background:var(--bg);border:1.5px solid var(--fg);border-radius:16px;padding:14px 18px;font-size:15px;line-height:1.55;max-width:520px}
 .handle-bubble{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:1;min-width:0}
 .handle-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;user-select:all}
 
@@ -187,12 +189,14 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 }
 
 
-/* HP: rail ikon pindah ke atas chat, horizontal */
+/* HP: rail ikon pindah ke atas chat, horizontal, semua rata tengah */
 
 @media(max-width:767px){
 .chat{flex-direction:column;align-items:center;gap:32px}
 .chat-rail{flex-direction:row;order:-1}
-.chat-main{width:100%}
+.chat-main{width:100%;max-width:520px}
+.chat-row{justify-content:center}
+.bubble{max-width:100%}
 }
 
 
@@ -302,7 +306,7 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 <div class="chat-avatar"><img src="logo-circle-mx.png" alt="Mixe"><span class="dot"></span></div>
 <div>
 <div class="chat-name">Mixe</div>
-<div class="bubble">Want to work together? Or just saying hi — DMs are open, replies within 24h. 👋</div>
+<div class="bubble">Want to work together? DMs are open, replies within 24h.</div>
 </div>
 </div>
 <div class="chat-row">
@@ -322,7 +326,7 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 </section>
 </main>
 
-<footer class="footer"><span>@ Mixe</span></footer>
+<a href="#top" class="footer"><span>@ Mixe</span></a>
 
 <div class="lightbox" id="lightbox" aria-hidden="true">
 <div class="lb-box" id="lbBox">
