@@ -129,6 +129,14 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 .show-more:active{transform:scale(.95)}
 
 
+/* OTHER WORK: tombol MATI (tanpa link), hanya muncul setelah Show More,
+   display:flex + width:max-content → turun ke baris sendiri di bawah Show Less */
+
+.other-work{display:none;width:max-content;font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px;color:var(--bg);background:var(--fg);border:3px solid var(--fg);border-radius:999px;padding:12px 34px;cursor:pointer;box-shadow:4px 4px 0 var(--fg);margin:20px auto 0;align-items:center;justify-content:center;gap:8px;transition:transform .15s ease}
+.other-work.vis{display:flex}
+.other-work:active{transform:scale(.95)}
+
+
 /* ================================================================
    SECTION KONTAK — BLOK CSS SENDIRI, TERPISAH DARI ATURAN GLOBAL
    padding-top BESAR = jarak Show Less ke Get in touch (sesuai draf)
@@ -219,6 +227,7 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 <body data-theme="light">
 
 <div class="grid-bg" aria-hidden="true"></div>
+
 <div class="grid-glow" id="gridGlow" aria-hidden="true"></div>
 <audio id="bgMusic" src="midnight_margin.mp3" loop preload="auto"></audio>
 
@@ -258,42 +267,99 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 </div>
 </div>
 
+<!-- ================================================================
+     GALERI KONTEN — EDIT DI SINI SAJA
+   
+     CARA GANTI VIDEO LAMA DENGAN YANG BARU:
+     1. Buka video YouTube → lihat URL di browser
+     2. Ambil ID-nya saja (huruf/angka paling akhir):
+        - Video biasa : youtube.com/watch?v=XXXXXXXX  → XXXXXXXX
+        - Shorts      : youtube.com/shorts/XXXXXXXX   → XXXXXXXX
+     3. Ganti isi data-yt="XXXXXXXX"
+     4. Ganti juga data-title, data-desc, DAN teks di dalam
+        work-info (h3 + p) — keduanya harus sama!
+     5. Thumbnail OTOMATIS muncul (diambil dari YouTube),
+        tidak perlu upload gambar apa pun.
+   
+     VIDEO BIASA (landscape 16:9):
+     <article class="work-item" data-yt="ID">
+   
+     SHORTS (portrait 9:16) — butuh 3 tambahan:
+     class="ratio-916" + data-ratio="9/16"
+     <article class="work-item ratio-916" data-yt="ID" data-ratio="9/16">
+   
+     KANVA (desain live):
+     1. Buka desain Canva → Share → Embed code
+     2. Copy URL src="https://www.canva.com/design/XXXX/XXXX/view?embed"
+     3. Tempel di DUA tempat: data-embed="..." DAN src="..." di iframe
+     4. Kalau desain diganti di Canva, website ikut berubah (live)
+   
+     TAMPIL LANGSUNG / DI BALIK SHOW MORE:
+     - Tidak ada class work-extra → langsung tampil (slot utama)
+     - Ada class work-extra      → tersembunyi, muncul setelah Show More
+   
+     URUTAN: dibaca dari atas. 3 kartu pertama = yang tampil awal.
+     ================================================================ -->
+
 <div class="work-grid" id="workGrid">
+
+<!-- VIDEO 1 — YouTube biasa. ID: 9hPiS1gTjf8 -->
 <article class="work-item" data-yt="9hPiS1gTjf8" data-title="15 Strangers Edit My Video" data-desc="Eksperimen editing meme: 15 orang asing mengedit satu video yang sama, hasilnya kacau tapi lucu. Green screen, keyframe, dan timing komedi.">
 <div class="work-thumb"></div>
 <div class="work-info"><h3>15 Strangers Edit My Video</h3><p>Eksperimen editing meme: 15 orang asing mengedit satu video yang sama, hasilnya kacau tapi lucu. Green screen, keyframe, dan timing komedi.</p></div>
 </article>
+
+<!-- VIDEO 2 — YouTube biasa -->
 <article class="work-item" data-yt="08qlns-fS5o" data-title="Cells Explained, Wrongly" data-desc="Video edukasi biologi dengan color grading dramatis dan punch zoom cepat. Menjelaskan sel tapi setengahnya bercanda.">
 <div class="work-thumb"></div>
 <div class="work-info"><h3>Cells Explained, Wrongly</h3><p>Video edukasi biologi dengan color grading dramatis dan punch zoom cepat. Menjelaskan sel tapi setengahnya bercanda.</p></div>
 </article>
+
+<!-- VIDEO 3 — YouTube biasa -->
 <article class="work-item" data-yt="7hUD0bV8C9U" data-title="5 Days Minecraft Glow Up" data-desc="Transformasi skin Minecraft jadi cinematic: transisi swipe, glow effect, dan sound design yang bikin karakter biasa terasa epik.">
 <div class="work-thumb"></div>
 <div class="work-info"><h3>5 Days Minecraft Glow Up</h3><p>Transformasi skin Minecraft jadi cinematic: transisi swipe, glow effect, dan sound design yang bikin karakter biasa terasa epik.</p></div>
 </article>
+
+<!-- VIDEO 4 — work-extra = di balik Show More -->
 <article class="work-item work-extra" data-yt="zXqjFtwqBxg" data-title="Minecraft Tapi 1 Warna" data-desc="Eksperimen gameplay: dunia Minecraft disaring jadi satu warna. Color grading kreatif biar tetap kebaca, plus timing komedi tiap salah lihat blok.">
 <div class="work-thumb"></div>
 <div class="work-info"><h3>Minecraft Tapi 1 Warna</h3><p>Eksperimen gameplay: dunia Minecraft disaring jadi satu warna. Color grading kreatif biar tetap kebaca, plus timing komedi tiap salah lihat blok.</p></div>
 </article>
+
+<!-- SHORTS — rasio 9:16. ID: R85c3ST3pFQ (dari youtube.com/shorts/R85c3ST3pFQ) -->
 <article class="work-item work-extra ratio-916" data-yt="R85c3ST3pFQ" data-ratio="9/16" data-title="Satu Shot, Satu Tawa" data-desc="Short vertikal tempo cepat: hook di detik pertama, punchline di detik terakhir. Dibuat buat audience yang scroll tanpa henti.">
 <div class="work-thumb"></div>
 <div class="work-info"><h3>Satu Shot, Satu Tawa</h3><p>Short vertikal tempo cepat: hook di detik pertama, punchline di detik terakhir. Dibuat buat audience yang scroll tanpa henti.</p></div>
 </article>
+
+<!-- SHORTS — ID: jERjyooNgWk -->
 <article class="work-item work-extra ratio-916" data-yt="jERjyooNgWk" data-ratio="9/16" data-title="POV Edit Kilat" data-desc="Short POV dengan transisi whip dan sound design padat. Durasi 30 detik, diedit biar nahan viewer sampai habis.">
 <div class="work-thumb"></div>
 <div class="work-info"><h3>POV Edit Kilat</h3><p>Short POV dengan transisi whip dan sound design padat. Durasi 30 detik, diedit biar nahan viewer sampai habis.</p></div>
 </article>
+
+<!-- SHORTS — ID: fw9GpYd2mO4 -->
 <article class="work-item work-extra ratio-916" data-yt="fw9GpYd2mO4" data-ratio="9/16" data-title="Short Vertikal Baru" data-desc="Short terbaru: pacing cepat, transisi on-beat, dan color grade bold. Dibuat buat nahan viewer di tiga detik pertama.">
 <div class="work-thumb"></div>
 <div class="work-info"><h3>Short Vertikal Baru</h3><p>Short terbaru: pacing cepat, transisi on-beat, dan color grade bold. Dibuat buat nahan viewer di tiga detik pertama.</p></div>
 </article>
+
+<!-- CANVA — URL embed ada di DUA tempat (data-embed + src iframe) -->
 <article class="work-item work-extra" data-embed="https://www.canva.com/design/DAHeFzlSUIA/SM96U9RmGaZ99P3CjjIUAA/view?embed" data-title="Canva: draft portofolio desain" data-desc="Draf layout website ini, saya desain di Canva: struktur halaman, tipografi, dan arah visual. Klik dua kali buat lihat versi live-nya, bisa di-zoom dan di-scroll langsung.">
 <div class="work-thumb"><iframe class="thumb-frame" src="https://www.canva.com/design/DAHeFzlSUIA/SM96U9RmGaZ99P3CjjIUAA/view?embed" loading="lazy" allow="fullscreen" tabindex="-1"></iframe></div>
 <div class="work-info"><h3>Canva: draft portofolio desain</h3><p>Draf layout website ini, saya desain di Canva: struktur halaman, tipografi, dan arah visual. Klik dua kali buat lihat versi live-nya, bisa di-zoom dan di-scroll langsung.</p></div>
 </article>
+
+<!-- ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+     MAU TAMBAH KARTU BARU? Copy salah satu <article> di atas,
+     tempel sebelum </div> penutup work-grid, lalu ganti isinya.
+     ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ -->
+
 </div>
 
 <button class="show-more" id="showMore">Show More</button>
+<button class="other-work" id="otherWork" type="button">Other Work ↗</button>
 </section>
 
 <!-- SECTION KONTAK: chat ala Discord, rail kanan hover = ganti platform -->
@@ -519,12 +585,15 @@ if(currentItem)openLB(currentItem.dataset.yt,currentItem.dataset.embed);
 
 
 // SHOW MORE / SHOW LESS: aktif di HP DAN PC
+// OTHER WORK: tombol mati, hanya tampil saat grid terbuka
 
 const showMore=document.getElementById('showMore');
 const workGrid=document.getElementById('workGrid');
+const otherWork=document.getElementById('otherWork');
 showMore.addEventListener('click',()=>{
 const open=workGrid.classList.toggle('open');
 showMore.textContent=open?'Show Less':'Show More';
+otherWork.classList.toggle('vis',open);
 });
 
 
