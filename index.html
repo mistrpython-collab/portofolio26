@@ -41,21 +41,36 @@ body{background:var(--bg);color:var(--fg);font-family:'Nunito Sans',system-ui,sa
 [data-theme="dark"] .grid-glow{background:conic-gradient(from var(--angle) at var(--x,50%) var(--y,50%),#ff4444 0deg,#ffdd00 60deg,#44ff44 120deg,#00ffff 180deg,#4488ff 240deg,#ff44ff 300deg,#ff4444 360deg)}
 
 
-/* HEADER: isi dikurung max 1200px rata tengah, tombol tidak lari ke ujung layar */
+/* HEADER: nav-left = slot kiri (back « + musik), brand tengah, tema kanan */
 
 header{position:fixed;top:0;left:0;right:0;height:60px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 max(16px,calc((100% - 1200px)/2));padding-top:env(safe-area-inset-top);background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:100;transition:background .3s ease}
-header .btn:first-child{justify-self:start}
+.nav-left{justify-self:start;display:flex;align-items:center;gap:10px}
 header .btn:last-child{justify-self:end}
 .brand{font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;color:var(--fg);text-decoration:none;letter-spacing:.5px}
-.btn{width:44px;height:44px;border:2px solid var(--fg);border-radius:50%;background:var(--bg);color:var(--fg);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s ease,background .2s ease,color .2s ease;user-select:none}
+.btn{width:44px;height:44px;border:2px solid var(--fg);border-radius:50%;background:var(--bg);color:var(--fg);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s ease,background .2s ease,color .2s ease;user-select:none;text-decoration:none}
 .btn:active{transform:scale(.9)}
 .btn.on{background:var(--fg);color:var(--bg)}
+
+/* tombol back «: HANYA muncul saat halaman projects aktif */
+.back-btn{display:none;font-size:15px;font-weight:700;letter-spacing:-1px}
+body.on-projects .back-btn{display:flex}
 
 
 /* FOOTER: mirror header, nempel di bawah, @ Mixe halo hitam(light)/putih(dark) */
 
 .footer{position:fixed;bottom:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--grid);z-index:90;padding-bottom:env(safe-area-inset-bottom);text-decoration:none;cursor:pointer}
 .footer span{font-family:'Fredoka',sans-serif;font-weight:600;font-size:14px;color:var(--bg);text-shadow:1px 1px 0 var(--fg),-1px 1px 0 var(--fg),1px -1px 0 var(--fg),-1px -1px 0 var(--fg)}
+
+
+/* ================================================================
+   HALAMAN VIRTUAL: page-main (utama) ↔ page-projects (Other Work)
+   Satu file, sudah ter-load sejak awal → aman offline, musik tak restart
+   ================================================================ */
+
+.page{display:none}
+body.on-projects #page-main{display:none}
+body.on-projects #page-projects{display:block;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 
 /* HERO HP: dikurung max 1200px, semua item menyatu di tengah grup */
@@ -129,12 +144,17 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 .show-more:active{transform:scale(.95)}
 
 
-/* OTHER WORK: tombol MATI (tanpa link), hanya muncul setelah Show More,
-   display:flex + width:max-content → turun ke baris sendiri di bawah Show Less */
+/* OTHER WORK: tombol pindah ke halaman virtual #projects, hanya muncul setelah Show More */
 
 .other-work{display:none;width:max-content;font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px;color:var(--bg);background:var(--fg);border:3px solid var(--fg);border-radius:999px;padding:12px 34px;cursor:pointer;box-shadow:4px 4px 0 var(--fg);margin:20px auto 0;align-items:center;justify-content:center;gap:8px;transition:transform .15s ease;text-decoration:none}
 .other-work.vis{display:flex}
 .other-work:active{transform:scale(.95)}
+
+
+/* SECTION OTHER WORK: blank dulu, konten masuk ke .projects-grid nanti */
+
+.projects{width:100%;max-width:1200px;margin:0 auto;padding:280px 20px 200px;text-align:center}
+.projects-grid{display:flex;flex-direction:column;align-items:center;gap:44px}
 
 
 /* ================================================================
@@ -232,12 +252,21 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 <audio id="bgMusic" src="midnight_margin.mp3" loop preload="auto"></audio>
 
 <header>
+<div class="nav-left">
+<a class="btn back-btn" id="backBtn" href="#" aria-label="Back to main">«</a>
 <button class="btn" id="musicBtn" aria-label="Toggle music">♪</button>
+</div>
 <a class="brand" href="#">Mixe</a>
 <button class="btn" id="themeBtn" aria-label="Toggle theme">◐</button>
 </header>
 
 <main>
+
+<!-- ================================================================
+     HALAMAN UTAMA (hero + The Work + Contact)
+     ================================================================ -->
+<div id="page-main">
+
 <section class="hero" id="top">
 <img class="hero-logo" src="logo-circle-mx.png" alt="MX logo">
 <h1 class="hero-title">Video editor &amp; visual designer</h1>
@@ -359,7 +388,7 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 </div>
 
 <button class="show-more" id="showMore">Show More</button>
-<a class="other-work" id="otherWork" href="project.html">Other Work</a>
+<a class="other-work" id="otherWork" href="#projects">Other Work</a>
 </section>
 
 <!-- SECTION KONTAK: chat ala Discord, rail kanan hover = ganti platform -->
@@ -390,6 +419,24 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 </div>
 </div>
 </section>
+
+</div><!-- /#page-main -->
+
+
+<!-- ================================================================
+     HALAMAN VIRTUAL "OTHER WORK" — masih KOSONG, siap diisi.
+     Nanti kartu proyek masuk ke .projects-grid, cara editnya sama
+     persis seperti work-grid di atas (data-yt / data-embed).
+     ================================================================ -->
+<div id="page-projects" class="page">
+<section class="projects" id="projects">
+<h2 class="work-title">Other Work</h2>
+<div class="projects-grid" id="projectsGrid">
+<!-- TODO: konten proyek masuk di sini -->
+</div>
+</section>
+</div>
+
 </main>
 
 <a href="#top" class="footer"><span>@ Mixe</span></a>
@@ -549,10 +596,10 @@ featDesc.textContent=firstItem.dataset.desc||'';
 }
 
 
-// CEK MODE saat klik (tahan resize)
+// CEK MODE layar (pakai lebar window, tahan saat elemen tersembunyi)
 
 function isMobile(){
-return getComputedStyle(document.querySelector('.feat')).display==='none';
+return window.innerWidth<768;
 }
 
 
@@ -585,7 +632,6 @@ if(currentItem)openLB(currentItem.dataset.yt,currentItem.dataset.embed);
 
 
 // SHOW MORE / SHOW LESS: aktif di HP DAN PC
-// OTHER WORK: tombol mati, hanya tampil saat grid terbuka
 
 const showMore=document.getElementById('showMore');
 const workGrid=document.getElementById('workGrid');
@@ -595,6 +641,61 @@ const open=workGrid.classList.toggle('open');
 showMore.textContent=open?'Show Less':'Show More';
 otherWork.classList.toggle('vis',open);
 });
+
+
+// ================================================================
+// HALAMAN VIRTUAL: Other Work (tetap di file yang sama,
+// sudah ter-load sejak awal → aman offline, musik tak restart)
+// ================================================================
+
+const backBtn=document.getElementById('backBtn');
+const brand=document.querySelector('.brand');
+const footer=document.querySelector('.footer');
+let savedScroll=0;
+
+function goProjects(){
+savedScroll=window.scrollY;
+document.body.classList.add('on-projects');
+window.scrollTo(0,0);
+history.pushState('projects','',location.pathname+'#projects');
+}
+function goMain(){
+document.body.classList.remove('on-projects');
+window.scrollTo(0,savedScroll);
+history.pushState('main','',location.pathname);
+}
+otherWork.addEventListener('click',e=>{
+e.preventDefault();
+goProjects();
+});
+backBtn.addEventListener('click',e=>{
+e.preventDefault();
+goMain();
+});
+brand.addEventListener('click',e=>{
+if(document.body.classList.contains('on-projects')){
+e.preventDefault();
+goMain();
+}
+});
+footer.addEventListener('click',e=>{
+if(document.body.classList.contains('on-projects')){
+e.preventDefault();
+goMain();
+window.scrollTo(0,0);
+}
+});
+// tombol back/forward browser
+window.addEventListener('popstate',()=>{
+const on=location.hash==='#projects';
+document.body.classList.toggle('on-projects',on);
+window.scrollTo(0,0);
+});
+// kalau dibuka langsung dengan #projects
+if(location.hash==='#projects'){
+document.body.classList.add('on-projects');
+window.scrollTo(0,0);
+}
 
 
 // LIGHTBOX DINAMIS
