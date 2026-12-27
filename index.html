@@ -132,7 +132,7 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 /* OTHER WORK: tombol MATI (tanpa link), hanya muncul setelah Show More,
    display:flex + width:max-content → turun ke baris sendiri di bawah Show Less */
 
-.other-work{display:none;width:max-content;font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px;color:var(--bg);background:var(--fg);border:3px solid var(--fg);border-radius:999px;padding:12px 34px;cursor:pointer;box-shadow:4px 4px 0 var(--fg);margin:20px auto 0;align-items:center;justify-content:center;gap:8px;transition:transform .15s ease}
+.other-work{display:none;width:max-content;font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px;color:var(--bg);background:var(--fg);border:3px solid var(--fg);border-radius:999px;padding:12px 34px;cursor:pointer;box-shadow:4px 4px 0 var(--fg);margin:20px auto 0;align-items:center;justify-content:center;gap:8px;transition:transform .15s ease;text-decoration:none}
 .other-work.vis{display:flex}
 .other-work:active{transform:scale(.95)}
 
@@ -359,7 +359,7 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 </div>
 
 <button class="show-more" id="showMore">Show More</button>
-<button class="other-work" id="otherWork" type="button">Other Work</button>
+<a class="other-work" id="otherWork" href="project.html">Other Work</a>
 </section>
 
 <!-- SECTION KONTAK: chat ala Discord, rail kanan hover = ganti platform -->
