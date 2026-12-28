@@ -235,21 +235,25 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 
 
 /* ================================================================
-   MODAL RESUME v2: gambar full-bleed tanpa pigura, zoom − / % / +,
-   baris atas HANYA tombol download. Tutup = klik latar / Esc.
+   MODAL RESUME v4b: BAREBONE + FIX TINGGI PANEL
+   Panel kini punya tinggi eksplisit (rasio A4 1:1.4142, maks 95vh)
+   — sebelumnya 0px karena semua anak position:absolute.
+   Zoom = scroll wheel (arah kursor) / pinch 2 jari.
+   Pan = klik-tahan geser / 1 jari.
+   Kontrol = hanya Download PDF, melayang pojok kanan atas.
+   Tutup = klik latar luar / Esc.
    ================================================================ */
 
-.resume-lb{position:fixed;inset:0;z-index:210;display:none;align-items:center;justify-content:center;background:rgba(120,120,120,0.72);padding:12px;cursor:zoom-out}
+.resume-lb{position:fixed;inset:0;z-index:210;display:none;align-items:center;justify-content:center;background:rgba(120,120,120,0.72);cursor:zoom-out}
 .resume-lb.open{display:flex}
-.resume-panel{width:min(920px,97vw);max-height:95vh;background:var(--bg);border:3px solid var(--fg);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;cursor:default}
-.resume-top{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:10px 14px}
-.zoom-btn{flex:none;width:38px;height:38px;border:2px solid var(--fg);border-radius:50%;background:var(--bg);color:var(--fg);font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s ease;user-select:none}
-.zoom-btn:active{transform:scale(.88)}
-.zoom-val{flex:none;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;min-width:44px;text-align:center;opacity:.8}
-.resume-dl{flex:none;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;color:#000;background:var(--yellow);border:2px solid var(--fg);border-radius:999px;padding:9px 18px;text-decoration:none;white-space:nowrap;transition:transform .15s ease}
+.resume-panel{position:relative;width:min(920px,97vw);height:min(95vh,calc(min(920px,97vw)*1.4142));background:var(--bg);overflow:hidden;cursor:default;border:0}
+.resume-view{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none}
+.resume-view.dragging{cursor:grabbing}
+.resume-view img{position:absolute;top:0;left:0;width:100%;display:block;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-drag:none;pointer-events:none}
+
+/* tombol download: pill melayang pojok kanan atas */
+.resume-dl{position:absolute;top:10px;right:10px;z-index:2;font-family:'Fredoka',sans-serif;font-weight:600;font-size:12px;color:#000;background:var(--yellow);border:1.5px solid var(--fg);border-radius:999px;padding:8px 16px;cursor:pointer;white-space:nowrap;transition:transform .15s ease;box-shadow:0 2px 10px rgba(0,0,0,.25)}
 .resume-dl:active{transform:scale(.94)}
-.resume-view{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg)}
-.resume-view img{width:100%;display:block;border:0;border-radius:0}
 
 
 /* LAYAR SANGAT TINGGI / ZOOM OUT */
@@ -466,18 +470,13 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 </div>
 </div>
 
-<!-- MODAL RESUME v2: gambar full-bleed + zoom, baris atas = download saja -->
+<!-- MODAL RESUME v4b: gambar polos, scroll-zoom + drag-pan, download melayang -->
 <div class="resume-lb" id="resumeLB" aria-hidden="true">
 <div class="resume-panel" id="resumePanel">
-<div class="resume-top">
-<button class="zoom-btn" id="zoomOut" aria-label="Zoom out">−</button>
-<span class="zoom-val" id="zoomVal">100%</span>
-<button class="zoom-btn" id="zoomIn" aria-label="Zoom in">+</button>
-<a class="resume-dl" id="resumeDl" href="https://res.cloudinary.com/ymjncrtg/image/upload/fl_attachment/v1798468516/Michael-Purnomo-cv-eng.pdf" download="Michael-Purnomo-CV.pdf">⬇ Download PDF</a>
-</div>
 <div class="resume-view" id="resumeView">
-<img id="resumeImg" src="https://res.cloudinary.com/ymjncrtg/image/upload/w_1600,q_auto/v1798468516/Michael-Purnomo-cv-eng1.png" alt="Resume Michael Purnomo">
+<img id="resumeImg" src="https://res.cloudinary.com/ymjncrtg/image/upload/w_1600,q_auto/v1798468516/Michael-Purnomo-cv-eng1.png" alt="Resume Michael Purnomo" draggable="false">
 </div>
+<button class="resume-dl" id="resumeDl">⬇ Download PDF</button>
 </div>
 </div>
 
@@ -496,10 +495,11 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
    canva          : .../image/upload/w_200,q_auto/v1798394842/canva.png
    affinity       : .../image/upload/w_200,q_auto/v1798432454/affinity.png
    resume (PNG)   : .../image/upload/w_1600,q_auto/v1798468516/Michael-Purnomo-cv-eng1.png
-   resume (PDF)   : .../image/upload/fl_attachment/v1798468516/Michael-Purnomo-cv-eng.pdf
-   PENTING: PDF terupload sebagai resource "image" (bukan raw),
-   karena dari Media Library — jadi path-nya image/upload.
-   fl_attachment = paksa browser download, bukan buka viewer.
+   
+   RESUME PDF: lihat konstanta RESUME_PDF_URL di JS bawah.
+   Jangan pakai fl_attachment (401 ACL error) — download via blob.
+   Kalau download gagal 404: buka asset PDF di Cloudinary → ikon
+   Share → copy URL persisnya → tempel ke RESUME_PDF_URL.
    
    MUSIK (6 track, URUTAN TETAP 1→6, habis diulang dari awal):
    1. midnight_margin        : v1798394836
@@ -615,40 +615,130 @@ musicBtn.addEventListener('click',()=>{
 audio.addEventListener('ended',advance);
 
 
-// ===== MODAL RESUME v2: full-bleed + zoom − / % / + =====
-// - Zoom mengubah lebar gambar (100%→300%), area bisa di-scroll
-// - Reset ke 100% tiap kali modal dibuka
-// - Tutup: klik latar luar panel / Esc. Tidak ada ✕, tidak ada judul.
+// ================================================================
+// MODAL RESUME v4b: gaya Microsoft Photos
+// - Zoom: scroll wheel mouse (mengarah ke kursor) / pinch 2 jari
+// - Pan: klik-tahan geser (mouse) / 1 jari geser (HP)
+// - Range zoom 100%–800%, pan dibatasi tepi gambar
+// - Reset 100% tiap modal dibuka. Tutup: klik latar / Esc.
+// ================================================================
+
+const RESUME_PDF_URL='https://res.cloudinary.com/ymjncrtg/image/upload/v1798468516/Michael-Purnomo-cv-eng.pdf';
 
 const resumeBtn=document.getElementById('resumeBtn');
 const resumeLB=document.getElementById('resumeLB');
 const resumePanel=document.getElementById('resumePanel');
-const resumeImg=document.getElementById('resumeImg');
 const resumeView=document.getElementById('resumeView');
-const zoomIn=document.getElementById('zoomIn');
-const zoomOut=document.getElementById('zoomOut');
-const zoomVal=document.getElementById('zoomVal');
-let zoom=1;
+const resumeImg=document.getElementById('resumeImg');
+const resumeDl=document.getElementById('resumeDl');
+const ZMIN=1, ZMAX=8;
+let z=1, ptx=0, pty=0;
 
-function applyZoom(){
- resumeImg.style.width=(zoom*100)+'%';
- zoomVal.textContent=Math.round(zoom*100)+'%';
+function applyView(){
+ resumeImg.style.transform='translate('+ptx+'px,'+pty+'px) scale('+z+')';
 }
-zoomIn.addEventListener('click',()=>{
- zoom=Math.min(3,zoom+0.25);
- applyZoom();
+function clampPan(){
+ const cw=resumeView.clientWidth, ch=resumeView.clientHeight;
+ const w=resumeView.clientWidth*z, h=resumeImg.offsetHeight*z;
+ const minTx=Math.min(0,cw-w), maxTx=Math.max(0,cw-w);
+ const minTy=Math.min(0,ch-h), maxTy=Math.max(0,ch-h);
+ ptx=Math.max(minTx,Math.min(maxTx,ptx));
+ pty=Math.max(minTy,Math.min(maxTy,pty));
+}
+function zoomAt(px,py,nz){
+ nz=Math.max(ZMIN,Math.min(ZMAX,nz));
+ const k=nz/z;
+ ptx=px-(px-ptx)*k;
+ pty=py-(py-pty)*k;
+ z=nz;
+ clampPan();
+ applyView();
+}
+function resetView(){
+ z=1; ptx=0; pty=0;
+ applyView();
+}
+
+// --- MOUSE: scroll wheel = zoom ke arah kursor ---
+resumeView.addEventListener('wheel',e=>{
+ e.preventDefault();
+ const r=resumeView.getBoundingClientRect();
+ zoomAt(e.clientX-r.left, e.clientY-r.top, z*(e.deltaY<0?1.15:1/1.15));
+},{passive:false});
+
+// --- MOUSE: klik-tahan = geser ---
+let dragging=false, lx=0, ly=0;
+resumeView.addEventListener('mousedown',e=>{
+ if(e.button!==0) return;
+ dragging=true;
+ lx=e.clientX; ly=e.clientY;
+ resumeView.classList.add('dragging');
 });
-zoomOut.addEventListener('click',()=>{
- zoom=Math.max(1,zoom-0.25);
- applyZoom();
- if(zoom===1)resumeView.scrollTop=0;
+window.addEventListener('mousemove',e=>{
+ if(!dragging) return;
+ ptx+=e.clientX-lx; pty+=e.clientY-ly;
+ lx=e.clientX; ly=e.clientY;
+ clampPan(); applyView();
+});
+window.addEventListener('mouseup',()=>{
+ dragging=false;
+ resumeView.classList.remove('dragging');
 });
 
+// --- TOUCH: 1 jari geser, 2 jari pinch zoom + geser ---
+let tMode=null, t0x=0, t0y=0, tx0=0, ty0=0, d0=0, z0=1, mx0=0, my0=0;
+function touchDist(e){
+ const a=e.touches[0], b=e.touches[1];
+ return Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY);
+}
+resumeView.addEventListener('touchstart',e=>{
+ if(e.touches.length===1){
+  tMode='pan';
+  t0x=e.touches[0].clientX; t0y=e.touches[0].clientY;
+  tx0=ptx; ty0=pty;
+ }else if(e.touches.length>=2){
+  tMode='pinch';
+  const a=e.touches[0], b=e.touches[1];
+  d0=touchDist(e); z0=z; tx0=ptx; ty0=pty;
+  const r=resumeView.getBoundingClientRect();
+  mx0=(a.clientX+b.clientX)/2-r.left;
+  my0=(a.clientY+b.clientY)/2-r.top;
+ }
+},{passive:true});
+resumeView.addEventListener('touchmove',e=>{
+ e.preventDefault();
+ if(tMode==='pan'&&e.touches.length===1){
+  ptx=tx0+(e.touches[0].clientX-t0x);
+  pty=ty0+(e.touches[0].clientY-t0y);
+  clampPan(); applyView();
+ }else if(tMode==='pinch'&&e.touches.length>=2){
+  const a=e.touches[0], b=e.touches[1];
+  const r=resumeView.getBoundingClientRect();
+  const mx=(a.clientX+b.clientX)/2-r.left;
+  const my=(a.clientY+b.clientY)/2-r.top;
+  const nz=Math.max(ZMIN,Math.min(ZMAX,z0*touchDist(e)/d0));
+  const k=nz/z0;
+  ptx=mx-(mx0-tx0)*k;
+  pty=my-(my0-ty0)*k;
+  z=nz;
+  clampPan(); applyView();
+ }
+},{passive:false});
+resumeView.addEventListener('touchend',e=>{
+ if(e.touches.length===1){
+  tMode='pan';
+  t0x=e.touches[0].clientX; t0y=e.touches[0].clientY;
+  tx0=ptx; ty0=pty;
+ }else if(e.touches.length===0){
+  tMode=null;
+ }
+});
+
+// --- buka / tutup ---
 function openResume(){
- zoom=1;
- applyZoom();
  resumeLB.classList.add('open');
  document.body.style.overflow='hidden';
+ resetView();
 }
 function closeResume(){
  resumeLB.classList.remove('open');
@@ -659,10 +749,33 @@ resumeBtn.addEventListener('click',e=>{
  openResume();
 });
 resumeLB.addEventListener('click',e=>{
- if(!resumePanel.contains(e.target))closeResume();
+ if(!resumePanel.contains(e.target)) closeResume();
 });
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&resumeLB.classList.contains('open'))closeResume();
+ if(e.key==='Escape'&&resumeLB.classList.contains('open')) closeResume();
+});
+
+// --- download PDF: fetch → blob (fl_attachment memicu 401 di Cloudinary) ---
+resumeDl.addEventListener('click',async()=>{
+ const old='⬇ Download PDF';
+ resumeDl.textContent='⏳ ...';
+ try{
+  const res=await fetch(RESUME_PDF_URL,{mode:'cors'});
+  if(!res.ok) throw new Error('http '+res.status);
+  const blob=await res.blob();
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='Michael-Purnomo-CV.pdf';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  resumeDl.textContent='✓ Done';
+ }catch(err){
+  window.open(RESUME_PDF_URL,'_blank','noopener');
+  resumeDl.textContent='↗ Opened';
+ }
+ setTimeout(()=>{resumeDl.textContent=old;},1600);
 });
 
 
