@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
 <style>
 
 /* VARIABEL WARNA: --outline = halo teks (light=putih, dark=hitam) */
@@ -249,7 +250,8 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 <div class="grid-bg" aria-hidden="true"></div>
 
 <div class="grid-glow" id="gridGlow" aria-hidden="true"></div>
-<audio id="bgMusic" src="midnight_margin.mp3" loop preload="auto"></audio>
+<!-- src musik diset oleh JS dari daftar TRACKS (random) -->
+<audio id="bgMusic" preload="none"></audio>
 
 <header>
 <div class="nav-left">
@@ -268,7 +270,7 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 <div id="page-main">
 
 <section class="hero" id="top">
-<img class="hero-logo" src="logo-circle-mx.png" alt="MX logo">
+<img class="hero-logo" src="https://res.cloudinary.com/ymjncrtg/image/upload/w_720,q_auto/v1798394851/logo-circle-mx.png" alt="MX logo">
 <h1 class="hero-title">Video editor &amp; visual designer</h1>
 <p class="hero-body">I help creators, brands and anyone with a story to tell look sharp on screen.</p>
 <button class="btn-tour" id="tourBtn">▶ Quick Overview <small>25s</small></button>
@@ -279,9 +281,9 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 <section class="work">
 <h2 class="work-title" id="work">The Work</h2>
 <div class="tools">
-<div class="tool"><img class="tool-ic" src="davinci_resolve.png" alt="DaVinci Resolve"><span class="tool-name">DaVinci Resolve</span></div>
-<div class="tool"><img class="tool-ic" src="canva.png" alt="Canva"><span class="tool-name">Canva</span></div>
-<div class="tool"><img class="tool-ic" src="affinity.png" alt="Affinity"><span class="tool-name">Affinity</span></div>
+<div class="tool"><img class="tool-ic" src="https://res.cloudinary.com/ymjncrtg/image/upload/w_200,q_auto/v1798394844/davinci_resolve.png" alt="DaVinci Resolve"><span class="tool-name">DaVinci Resolve</span></div>
+<div class="tool"><img class="tool-ic" src="https://res.cloudinary.com/ymjncrtg/image/upload/w_200,q_auto/v1798394842/canva.png" alt="Canva"><span class="tool-name">Canva</span></div>
+<div class="tool"><img class="tool-ic" src="https://res.cloudinary.com/ymjncrtg/image/upload/w_200,q_auto/v1798432454/affinity.png" alt="Affinity"><span class="tool-name">Affinity</span></div>
 </div>
 
 <div class="feat">
@@ -398,14 +400,14 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 <div class="chat">
 <div class="chat-main">
 <div class="chat-row">
-<div class="chat-avatar"><img src="logo-circle-mx.png" alt="Mixe"><span class="dot"></span></div>
+<div class="chat-avatar"><img src="https://res.cloudinary.com/ymjncrtg/image/upload/w_168,q_auto/v1798394851/logo-circle-mx.png" alt="Mixe"><span class="dot"></span></div>
 <div>
 <div class="chat-name">Mixe</div>
 <div class="bubble">Want to work together? DMs are open, replies within 24h.</div>
 </div>
 </div>
 <div class="chat-row">
-<div class="chat-avatar" id="handleAvatar"><img id="handleIc" src="ig-logo.png" alt=""></div>
+<div class="chat-avatar" id="handleAvatar"><img id="handleIc" src="https://res.cloudinary.com/ymjncrtg/image/upload/w_200,q_auto/v1798394847/ig-logo.png" alt=""></div>
 <div class="bubble handle-bubble">
 <span class="handle-text" id="handleText">@igxxxxx</span>
 <button class="copy-btn" id="copyBtn" aria-label="Copy">📋</button>
@@ -413,9 +415,9 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 </div>
 </div>
 <div class="chat-rail">
-<button class="rail-ic" data-platform="gmail" aria-label="Gmail"><img src="Gmail.png" alt="Gmail"></button>
-<button class="rail-ic active" data-platform="ig" aria-label="Instagram"><img src="ig-logo.png" alt="Instagram"></button>
-<button class="rail-ic" data-platform="github" aria-label="GitHub"><img src="github.png" alt="GitHub"></button>
+<button class="rail-ic" data-platform="gmail" aria-label="Gmail"><img src="https://res.cloudinary.com/ymjncrtg/image/upload/w_200,q_auto/v1798394847/Gmail.png" alt="Gmail"></button>
+<button class="rail-ic active" data-platform="ig" aria-label="Instagram"><img src="https://res.cloudinary.com/ymjncrtg/image/upload/w_200,q_auto/v1798394847/ig-logo.png" alt="Instagram"></button>
+<button class="rail-ic" data-platform="github" aria-label="GitHub"><img src="https://res.cloudinary.com/ymjncrtg/image/upload/w_200,q_auto/v1798394842/github.png" alt="GitHub"></button>
 </div>
 </div>
 </section>
@@ -448,6 +450,34 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 </div>
 
 <script>
+
+/* ================================================================
+   DAFTAR ASET — SATU TEMPAT BUAT GANTI URL
+   
+   GAMBAR (Cloudinary, semua dengan transformasi ukuran + q_auto):
+   logo-circle-mx : .../image/upload/w_720,q_auto/v1798394851/logo-circle-mx.png
+   logo-circle-mx (avatar): .../image/upload/w_168,q_auto/v1798394851/logo-circle-mx.png
+   ig-logo        : .../image/upload/w_200,q_auto/v1798394847/ig-logo.png
+   Gmail          : .../image/upload/w_200,q_auto/v1798394847/Gmail.png
+   davinci_resolve: .../image/upload/w_200,q_auto/v1798394844/davinci_resolve.png
+   github         : .../image/upload/w_200,q_auto/v1798394842/github.png
+   canva          : .../image/upload/w_200,q_auto/v1798394842/canva.png
+   affinity       : .../image/upload/w_200,q_auto/v1798432454/affinity.png
+   
+   MUSIK (playlist 4 track, random, Cloudinary):
+   - midnight_margin     : v1798394836
+   - polished_angles     : v1798432452
+   - streetlights_at_two : v1798432453
+   - the_lamp_stays_on   : v1798432453
+   ================================================================ */
+
+const TRACKS=[
+{name:'Midnight Margin',     url:'https://res.cloudinary.com/ymjncrtg/video/upload/v1798394836/midnight_margin.mp3'},
+{name:'Polished Angles',     url:'https://res.cloudinary.com/ymjncrtg/video/upload/v1798432452/polished_angles.mp3'},
+{name:'Streetlights at Two', url:'https://res.cloudinary.com/ymjncrtg/video/upload/v1798432453/streetlights_at_two.mp3'},
+{name:'The Lamp Stays On',   url:'https://res.cloudinary.com/ymjncrtg/video/upload/v1798432453/the_lamp_stays_on.mp3'}
+];
+
 
 // DARK / LIGHT MODE
 
@@ -497,25 +527,49 @@ tx=t.clientX;ty=t.clientY;
 },{passive:true});
 
 
-// MUSIK
+// ===== MUSIK: playlist random, lanjut ke track lain saat selesai =====
 
 const musicBtn=document.getElementById('musicBtn');
 const audio=document.getElementById('bgMusic');
 audio.volume=0.3;
-musicBtn.addEventListener('click',()=>{
-if(audio.paused){
+let trackIdx=-1;
+let musicOn=false;
+
+function pickTrack(first){
+let n;
+do{n=Math.floor(Math.random()*TRACKS.length);}
+while(TRACKS.length>1&&n===trackIdx);
+trackIdx=n;
+audio.src=TRACKS[n].url;
+}
+function playMusic(){
+if(trackIdx===-1)pickTrack(true);
 audio.play();
+musicOn=true;
 musicBtn.classList.add('on');
 musicBtn.textContent='♫';
-}else{
+}
+function stopMusic(){
 audio.pause();
+musicOn=false;
 musicBtn.classList.remove('on');
 musicBtn.textContent='♪';
 }
+musicBtn.addEventListener('click',()=>{
+if(musicOn)stopMusic();
+else playMusic();
+});
+// lagu selesai → pilih track lain otomatis (tanpa jeda terasa)
+audio.addEventListener('ended',()=>{
+if(!musicOn)return;
+pickTrack(false);
+audio.play();
 });
 audio.addEventListener('pause',()=>{
+if(!musicOn){
 musicBtn.classList.remove('on');
 musicBtn.textContent='♪';
+}
 });
 
 
@@ -753,9 +807,9 @@ if(lightbox.classList.contains('open'))fitLB();
 // ===== KONTAK: rail hover = ganti platform, 2x = buka sosmed, copy handle =====
 
 const platforms={
-gmail:{ic:'Gmail.png',handle:'zzzz@gmail.com',link:null},
-ig:{ic:'ig-logo.png',handle:'@igxxxxx',link:'https://www.instagram.com/igxxxxx'},
-github:{ic:'github.png',handle:'mistrpython-collab',link:'https://github.com/mistrpython-collab'}
+gmail:{ic:'https://res.cloudinary.com/ymjncrtg/image/upload/w_200,q_auto/v1798394847/Gmail.png',handle:'zzzz@gmail.com',link:null},
+ig:{ic:'https://res.cloudinary.com/ymjncrtg/image/upload/w_200,q_auto/v1798394847/ig-logo.png',handle:'@igxxxxx',link:'https://www.instagram.com/igxxxxx'},
+github:{ic:'https://res.cloudinary.com/ymjncrtg/image/upload/w_200,q_auto/v1798394842/github.png',handle:'mistrpython-collab',link:'https://github.com/mistrpython-collab'}
 };
 let currentPlatform='ig';
 const handleIc=document.getElementById('handleIc');
