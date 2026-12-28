@@ -42,11 +42,11 @@ body{background:var(--bg);color:var(--fg);font-family:'Nunito Sans',system-ui,sa
 [data-theme="dark"] .grid-glow{background:conic-gradient(from var(--angle) at var(--x,50%) var(--y,50%),#ff4444 0deg,#ffdd00 60deg,#44ff44 120deg,#00ffff 180deg,#4488ff 240deg,#ff44ff 300deg,#ff4444 360deg)}
 
 
-/* HEADER: nav-left = slot kiri (back « + musik), brand tengah, tema kanan */
+/* HEADER: nav-left (back «), brand tengah, nav-right (musik + tema) */
 
 header{position:fixed;top:0;left:0;right:0;height:60px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 max(16px,calc((100% - 1200px)/2));padding-top:env(safe-area-inset-top);background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:100;transition:background .3s ease}
 .nav-left{justify-self:start;display:flex;align-items:center;gap:10px}
-header .btn:last-child{justify-self:end}
+.nav-right{justify-self:end;display:flex;align-items:center;gap:18px}
 .brand{font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;color:var(--fg);text-decoration:none;letter-spacing:.5px}
 .btn{width:44px;height:44px;border:2px solid var(--fg);border-radius:50%;background:var(--bg);color:var(--fg);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s ease,background .2s ease,color .2s ease;user-select:none;text-decoration:none}
 .btn:active{transform:scale(.9)}
@@ -250,16 +250,18 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 <div class="grid-bg" aria-hidden="true"></div>
 
 <div class="grid-glow" id="gridGlow" aria-hidden="true"></div>
-<!-- src musik diset oleh JS dari daftar TRACKS (random) -->
+<!-- src musik diset oleh JS dari urutan TRACKS -->
 <audio id="bgMusic" preload="none"></audio>
 
 <header>
 <div class="nav-left">
 <a class="btn back-btn" id="backBtn" href="#" aria-label="Back to main">«</a>
-<button class="btn" id="musicBtn" aria-label="Toggle music">♪</button>
 </div>
 <a class="brand" href="#">Mixe</a>
+<div class="nav-right">
+<button class="btn" id="musicBtn" aria-label="Mute/unmute music">♪</button>
 <button class="btn" id="themeBtn" aria-label="Toggle theme">◐</button>
+</div>
 </header>
 
 <main>
@@ -464,18 +466,22 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
    canva          : .../image/upload/w_200,q_auto/v1798394842/canva.png
    affinity       : .../image/upload/w_200,q_auto/v1798432454/affinity.png
    
-   MUSIK (playlist 4 track, random, Cloudinary):
-   - midnight_margin     : v1798394836
-   - polished_angles     : v1798432452
-   - streetlights_at_two : v1798432453
-   - the_lamp_stays_on   : v1798432453
+   MUSIK (6 track, URUTAN TETAP 1→6, habis diulang dari awal):
+   1. midnight_margin        : v1798394836
+   2. the_lamp_stays_on      : v1798432453
+   3. polished_angles        : v1798432452
+   4. streetlights_at_two    : v1798432453
+   5. the_slow_turn_of_light : v1798433832
+   6. midnight_window_view   : v1798433829
    ================================================================ */
 
 const TRACKS=[
-{name:'Midnight Margin',     url:'https://res.cloudinary.com/ymjncrtg/video/upload/v1798394836/midnight_margin.mp3'},
-{name:'Polished Angles',     url:'https://res.cloudinary.com/ymjncrtg/video/upload/v1798432452/polished_angles.mp3'},
-{name:'Streetlights at Two', url:'https://res.cloudinary.com/ymjncrtg/video/upload/v1798432453/streetlights_at_two.mp3'},
-{name:'The Lamp Stays On',   url:'https://res.cloudinary.com/ymjncrtg/video/upload/v1798432453/the_lamp_stays_on.mp3'}
+{name:'Midnight Margin',       url:'https://res.cloudinary.com/ymjncrtg/video/upload/v1798394836/midnight_margin.mp3'},
+{name:'The Lamp Stays On',     url:'https://res.cloudinary.com/ymjncrtg/video/upload/v1798432453/the_lamp_stays_on.mp3'},
+{name:'Polished Angles',       url:'https://res.cloudinary.com/ymjncrtg/video/upload/v1798432452/polished_angles.mp3'},
+{name:'Streetlights at Two',   url:'https://res.cloudinary.com/ymjncrtg/video/upload/v1798432453/streetlights_at_two.mp3'},
+{name:'The Slow Turn of Light',url:'https://res.cloudinary.com/ymjncrtg/video/upload/v1798433832/the_slow_turn_of_light.mp3'},
+{name:'Midnight Window View',  url:'https://res.cloudinary.com/ymjncrtg/video/upload/v1798433829/midnight_window_view.mp3'}
 ];
 
 
@@ -527,50 +533,62 @@ tx=t.clientX;ty=t.clientY;
 },{passive:true});
 
 
-// ===== MUSIK: playlist random, lanjut ke track lain saat selesai =====
+// ===== MUSIK: tombol ♪ = mute/unmute, lagu BERJALAN TERUS 1→6→1→... =====
+// - Klik ♪ pertama kali: mulai lagu 1 + tombol jadi ♫ (unmuted)
+// - Klik ♪ lagi: pause (mute) + tombol jadi ♪
+// - Klik ♪ lagi: play (unmute) + tombol jadi ♫
+// - Lagu selesai → otomatis lanjut ke track berikutnya
+// - Habis track 6 → ulang dari track 1
+// - TIDAK ADA teks nama lagu, TIDAK ADA skip manual
 
 const musicBtn=document.getElementById('musicBtn');
 const audio=document.getElementById('bgMusic');
-audio.volume=0.3;
-let trackIdx=-1;
-let musicOn=false;
+const VOLUME=0.3;
+audio.volume=VOLUME;
+let started=false;
+let muted=true;
+let trackIdx=0;
 
-function pickTrack(first){
-let n;
-do{n=Math.floor(Math.random()*TRACKS.length);}
-while(TRACKS.length>1&&n===trackIdx);
-trackIdx=n;
-audio.src=TRACKS[n].url;
+function setTrack(){
+ audio.src=TRACKS[trackIdx].url;
 }
-function playMusic(){
-if(trackIdx===-1)pickTrack(true);
-audio.play();
-musicOn=true;
-musicBtn.classList.add('on');
-musicBtn.textContent='♫';
+function advance(){
+ trackIdx=(trackIdx+1)%TRACKS.length;
+ setTrack();
+ if(!muted)audio.play();
 }
-function stopMusic(){
-audio.pause();
-musicOn=false;
-musicBtn.classList.remove('on');
-musicBtn.textContent='♪';
-}
+setTrack();
+
 musicBtn.addEventListener('click',()=>{
-if(musicOn)stopMusic();
-else playMusic();
+ if(!started){
+  // klik pertama: mulai lagu + unmute
+  started=true;
+  muted=false;
+  audio.volume=VOLUME;
+  audio.play();
+  musicBtn.classList.add('on');
+  musicBtn.textContent='♫';
+  musicBtn.setAttribute('aria-label','Mute music');
+ }else if(muted){
+  // unmute: lanjutkan play
+  muted=false;
+  audio.volume=VOLUME;
+  audio.play();
+  musicBtn.classList.add('on');
+  musicBtn.textContent='♫';
+  musicBtn.setAttribute('aria-label','Mute music');
+ }else{
+  // mute: pause
+  muted=true;
+  audio.pause();
+  musicBtn.classList.remove('on');
+  musicBtn.textContent='♪';
+  musicBtn.setAttribute('aria-label','Unmute music');
+ }
 });
-// lagu selesai → pilih track lain otomatis (tanpa jeda terasa)
-audio.addEventListener('ended',()=>{
-if(!musicOn)return;
-pickTrack(false);
-audio.play();
-});
-audio.addEventListener('pause',()=>{
-if(!musicOn){
-musicBtn.classList.remove('on');
-musicBtn.textContent='♪';
-}
-});
+
+// lagu selesai → lanjut berurutan
+audio.addEventListener('ended',advance);
 
 
 // TUR
