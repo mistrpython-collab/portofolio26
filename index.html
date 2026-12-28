@@ -235,12 +235,11 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 
 
 /* ================================================================
-   MODAL RESUME v4b: BAREBONE + FIX TINGGI PANEL
-   Panel kini punya tinggi eksplisit (rasio A4 1:1.4142, maks 95vh)
-   — sebelumnya 0px karena semua anak position:absolute.
+   MODAL RESUME: BAREBONE (tanpa pigura/sudut), gambar polos.
    Zoom = scroll wheel (arah kursor) / pinch 2 jari.
    Pan = klik-tahan geser / 1 jari.
-   Kontrol = hanya Download PDF, melayang pojok kanan atas.
+   Download = <a download> NATIVE (file PDF dari repo GitHub),
+   TANPA JavaScript — klik langsung unduh.
    Tutup = klik latar luar / Esc.
    ================================================================ */
 
@@ -251,8 +250,8 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 .resume-view.dragging{cursor:grabbing}
 .resume-view img{position:absolute;top:0;left:0;width:100%;display:block;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-drag:none;pointer-events:none}
 
-/* tombol download: pill melayang pojok kanan atas */
-.resume-dl{position:absolute;top:10px;right:10px;z-index:2;font-family:'Fredoka',sans-serif;font-weight:600;font-size:12px;color:#000;background:var(--yellow);border:1.5px solid var(--fg);border-radius:999px;padding:8px 16px;cursor:pointer;white-space:nowrap;transition:transform .15s ease;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+/* tombol download: pill melayang pojok kanan atas (sekarang <a>, bukan <button>) */
+.resume-dl{position:absolute;top:10px;right:10px;z-index:2;display:inline-flex;align-items:center;font-family:'Fredoka',sans-serif;font-weight:600;font-size:12px;color:#000;background:var(--yellow);border:1.5px solid var(--fg);border-radius:999px;padding:8px 16px;cursor:pointer;white-space:nowrap;transition:transform .15s ease;box-shadow:0 2px 10px rgba(0,0,0,.25);text-decoration:none}
 .resume-dl:active{transform:scale(.94)}
 
 
@@ -294,7 +293,7 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 <img class="hero-logo" src="https://res.cloudinary.com/ymjncrtg/image/upload/w_720,q_auto/v1798394851/logo-circle-mx.png" alt="MX logo">
 <h1 class="hero-title">Video editor &amp; visual designer</h1>
 <p class="hero-body">I help creators, brands and anyone with a story to tell look sharp on screen.</p>
-<a class="btn-resume" id="resumeBtn" href="#">📄 My Resume</a>
+<a class="btn-resume" id="resumeBtn" href="#">My Resume</a>
 <a class="pill" id="btnContact" href="#contact">Contact</a>
 <a class="pill" id="btnWork" href="#work">The Work</a>
 </section>
@@ -470,15 +469,62 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 </div>
 </div>
 
-<!-- MODAL RESUME v4b: gambar polos, scroll-zoom + drag-pan, download melayang -->
+
+<!-- ════════════════════════════════════════════════════════════════
+     ██ MODAL RESUME — DUA BAGIAN TERPISAH, JANGAN TERTUKAR ██
+     ════════════════════════════════════════════════════════════════
+   
+     ┌────────────────────────────────────────────────────────────┐
+     │ [1] IMAGE PREVIEW  (yang tampil di layar saat modal dibuka)│
+     ├────────────────────────────────────────────────────────────┤
+     │ Sumber : Cloudinary (link jauh, resource "image")          │
+     │ Letak  : <img id="resumeImg" src="...">                    │
+     │ Cara ganti kalau CV diperbarui:                            │
+     │   a. Export PDF baru dari Canva                            │
+     │   b. Upload PNG halaman-nya ke Cloudinary (folder          │
+     │      "portfoliotest") → klik asset → Copy URL              │
+     │   c. Tempel URL baru ke src di bawah (ganti yang lama)     │
+     │ Catatan: zoom/pan tetap jalan tanpa perlu ubah apa pun     │
+     └────────────────────────────────────────────────────────────┘
+   
+     ┌────────────────────────────────────────────────────────────┐
+     │ [2] DOWNLOAD PDF  (file yang terunduh saat tombol diklik)  │
+     ├────────────────────────────────────────────────────────────┤
+     │ Sumber : GitHub REPO — file lokal, BUKAN Cloudinary        │
+     │ Letak  : <a href="Michael-Purnomo-cv-eng.pdf" download>    │
+     │          di bawah (pill kuning pojok kanan atas modal)     │
+     │ Kenapa di repo?                                            │
+     │   - Cloudinary menolak fl_attachment untuk resource image  │
+     │     (error 401) → tidak bisa paksa download 1 klik         │
+     │   - File di repo = same-origin → atribut "download"        │
+     │     browser langsung jalan, 1 klik, tanpa JavaScript       │
+     │   - PDF cuma ~61 KB, repo tetap ringan                     │
+     │ Cara ganti kalau CV diperbarui:                            │
+     │   a. Download PDF baru dari Canva                          │
+     │   b. Rename file baru → "Michael-Purnomo-cv-eng.pdf"       │
+     │      (NAMA HARUS PERSIS sama dengan href, huruf besar/     │
+     │       kecil juga harus sama — GitHub case-sensitive!)      │
+     │   c. Replace file lama di folder portofolio-web            │
+     │   d. git add Michael-Purnomo-cv-eng.pdf                    │
+     │      git commit -m "update resume pdf"                     │
+     │      git push                                              │
+     │   → selesai, tombol download otomatis serve file baru      │
+     └────────────────────────────────────────────────────────────┘
+     ════════════════════════════════════════════════════════════════ -->
 <div class="resume-lb" id="resumeLB" aria-hidden="true">
 <div class="resume-panel" id="resumePanel">
+
+<!-- ── [1] IMAGE PREVIEW ── ganti URL src kalau CV berubah ── -->
 <div class="resume-view" id="resumeView">
 <img id="resumeImg" src="https://res.cloudinary.com/ymjncrtg/image/upload/w_1600,q_auto/v1798468516/Michael-Purnomo-cv-eng1.png" alt="Resume Michael Purnomo" draggable="false">
 </div>
-<button class="resume-dl" id="resumeDl">⬇ Download PDF</button>
+
+<!-- ── [2] DOWNLOAD PDF ── ganti nama file di href kalau berubah ── -->
+<a class="resume-dl" href="Michael-Purnomo-cv-eng.pdf" download="Michael-Purnomo-CV.pdf">Download PDF</a>
+
 </div>
 </div>
+
 
 <script>
 
@@ -496,10 +542,9 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
    affinity       : .../image/upload/w_200,q_auto/v1798432454/affinity.png
    resume (PNG)   : .../image/upload/w_1600,q_auto/v1798468516/Michael-Purnomo-cv-eng1.png
    
-   RESUME PDF: lihat konstanta RESUME_PDF_URL di JS bawah.
-   Jangan pakai fl_attachment (401 ACL error) — download via blob.
-   Kalau download gagal 404: buka asset PDF di Cloudinary → ikon
-   Share → copy URL persisnya → tempel ke RESUME_PDF_URL.
+   RESUME PDF: TIDAK ADA DI SINI — file PDF diambil dari repo
+   GitHub (Michael-Purnomo-cv-eng.pdf, satu folder dengan
+   index.html). Lihat komentar besar di blok modal resume.
    
    MUSIK (6 track, URUTAN TETAP 1→6, habis diulang dari awal):
    1. midnight_margin        : v1798394836
@@ -616,21 +661,20 @@ audio.addEventListener('ended',advance);
 
 
 // ================================================================
-// MODAL RESUME v4b: gaya Microsoft Photos
-// - Zoom: scroll wheel mouse (mengarah ke kursor) / pinch 2 jari
-// - Pan: klik-tahan geser (mouse) / 1 jari geser (HP)
-// - Range zoom 100%–800%, pan dibatasi tepi gambar
-// - Reset 100% tiap modal dibuka. Tutup: klik latar / Esc.
+// MODAL RESUME — HANYA MENGURUS [1] IMAGE PREVIEW (zoom + pan)
+//
+// ⚠️ DOWNLOAD PDF TIDAK DIURUS JS LAGI.
+//   Tombol download = <a href="Michael-Purnomo-cv-eng.pdf" download>
+//   — browser handle sendiri (native, 1 klik, tanpa kode).
+//   Kalau mau ganti file PDF → lihat komentar besar di blok
+//   modal HTML, bagian [2].
 // ================================================================
-
-const RESUME_PDF_URL='https://res.cloudinary.com/ymjncrtg/image/upload/v1798468516/Michael-Purnomo-cv-eng.pdf';
 
 const resumeBtn=document.getElementById('resumeBtn');
 const resumeLB=document.getElementById('resumeLB');
 const resumePanel=document.getElementById('resumePanel');
 const resumeView=document.getElementById('resumeView');
 const resumeImg=document.getElementById('resumeImg');
-const resumeDl=document.getElementById('resumeDl');
 const ZMIN=1, ZMAX=8;
 let z=1, ptx=0, pty=0;
 
@@ -753,29 +797,6 @@ resumeLB.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&resumeLB.classList.contains('open')) closeResume();
-});
-
-// --- download PDF: fetch → blob (fl_attachment memicu 401 di Cloudinary) ---
-resumeDl.addEventListener('click',async()=>{
- const old='⬇ Download PDF';
- resumeDl.textContent='⏳ ...';
- try{
-  const res=await fetch(RESUME_PDF_URL,{mode:'cors'});
-  if(!res.ok) throw new Error('http '+res.status);
-  const blob=await res.blob();
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='Michael-Purnomo-CV.pdf';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  resumeDl.textContent='✓ Done';
- }catch(err){
-  window.open(RESUME_PDF_URL,'_blank','noopener');
-  resumeDl.textContent='↗ Opened';
- }
- setTimeout(()=>{resumeDl.textContent=old;},1600);
 });
 
 
