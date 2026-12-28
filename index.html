@@ -91,13 +91,10 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 #btnWork:active{transform:scale(.94)}
 
 
-/* TOMBOL TUR: SEDANG DIMATIKAN. Untuk aktifkan lagi, hapus display:none di baris .btn-tour */
+/* TOMBOL MY RESUME: slot kuning bekas tour, buka modal resume */
 
-.btn-tour{grid-area:tour;display:none;font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;line-height:1.25;color:#000;background:var(--yellow);border:3px solid var(--fg);border-radius:14px;box-shadow:4px 4px 0 var(--fg);padding:12px 28px;cursor:pointer;margin-top:10px;margin-bottom:36px}
-.btn-tour:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--fg)}
-@keyframes floatAway{from{transform:translateY(0) scale(1);opacity:1;box-shadow:4px 4px 0 var(--fg)}to{transform:translateY(-90px) scale(.94);opacity:0;box-shadow:0 0 0 var(--fg)}}
-.btn-tour.hidden{animation:floatAway 2s cubic-bezier(.22,.61,.36,1) forwards;pointer-events:none}
-.btn-tour small{display:block;font-size:12px;font-weight:500;opacity:.8}
+.btn-resume{grid-area:tour;display:inline-flex;font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;line-height:1.25;color:#000;background:var(--yellow);border:3px solid var(--fg);border-radius:14px;box-shadow:4px 4px 0 var(--fg);padding:12px 28px;cursor:pointer;margin-top:10px;margin-bottom:36px;text-decoration:none;align-items:center;justify-content:center;gap:8px}
+.btn-resume:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--fg)}
 
 
 /* SECTION THE WORK: dasar (dipakai dua mode) */
@@ -202,7 +199,7 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 .brand{font-size:min(40px,6vh)}
 #btnContact{font-size:20px;max-width:260px;height:min(76px,10vh);margin-top:0}
 #btnWork{font-size:20px;max-width:260px;height:min(76px,10vh);margin-top:0}
-.btn-tour{font-size:17px;padding:14px 34px;margin-top:14px;margin-bottom:0}
+.btn-resume{font-size:17px;padding:14px 34px;margin-top:14px;margin-bottom:0}
 .tool-ic{height:72px}
 .work-info{display:none}
 .feat{display:grid;grid-template-columns:minmax(280px,440px) 1fr;gap:36px;align-items:center;text-align:left;max-width:960px;margin:0 auto 64px;position:sticky;top:60px;z-index:5;background:var(--bg);padding:20px 0;border-radius:18px}
@@ -235,6 +232,24 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 .lightbox.open{display:flex}
 .lb-box{aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:transparent;cursor:default}
 .lb-box iframe{width:100%;height:100%;border:0;display:block}
+
+
+/* ================================================================
+   MODAL RESUME v2: gambar full-bleed tanpa pigura, zoom − / % / +,
+   baris atas HANYA tombol download. Tutup = klik latar / Esc.
+   ================================================================ */
+
+.resume-lb{position:fixed;inset:0;z-index:210;display:none;align-items:center;justify-content:center;background:rgba(120,120,120,0.72);padding:12px;cursor:zoom-out}
+.resume-lb.open{display:flex}
+.resume-panel{width:min(920px,97vw);max-height:95vh;background:var(--bg);border:3px solid var(--fg);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;cursor:default}
+.resume-top{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:10px 14px}
+.zoom-btn{flex:none;width:38px;height:38px;border:2px solid var(--fg);border-radius:50%;background:var(--bg);color:var(--fg);font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s ease;user-select:none}
+.zoom-btn:active{transform:scale(.88)}
+.zoom-val{flex:none;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;min-width:44px;text-align:center;opacity:.8}
+.resume-dl{flex:none;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;color:#000;background:var(--yellow);border:2px solid var(--fg);border-radius:999px;padding:9px 18px;text-decoration:none;white-space:nowrap;transition:transform .15s ease}
+.resume-dl:active{transform:scale(.94)}
+.resume-view{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg)}
+.resume-view img{width:100%;display:block;border:0;border-radius:0}
 
 
 /* LAYAR SANGAT TINGGI / ZOOM OUT */
@@ -275,7 +290,7 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 <img class="hero-logo" src="https://res.cloudinary.com/ymjncrtg/image/upload/w_720,q_auto/v1798394851/logo-circle-mx.png" alt="MX logo">
 <h1 class="hero-title">Video editor &amp; visual designer</h1>
 <p class="hero-body">I help creators, brands and anyone with a story to tell look sharp on screen.</p>
-<button class="btn-tour" id="tourBtn">▶ Quick Overview <small>25s</small></button>
+<a class="btn-resume" id="resumeBtn" href="#">📄 My Resume</a>
 <a class="pill" id="btnContact" href="#contact">Contact</a>
 <a class="pill" id="btnWork" href="#work">The Work</a>
 </section>
@@ -451,6 +466,21 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
 </div>
 </div>
 
+<!-- MODAL RESUME v2: gambar full-bleed + zoom, baris atas = download saja -->
+<div class="resume-lb" id="resumeLB" aria-hidden="true">
+<div class="resume-panel" id="resumePanel">
+<div class="resume-top">
+<button class="zoom-btn" id="zoomOut" aria-label="Zoom out">−</button>
+<span class="zoom-val" id="zoomVal">100%</span>
+<button class="zoom-btn" id="zoomIn" aria-label="Zoom in">+</button>
+<a class="resume-dl" id="resumeDl" href="https://res.cloudinary.com/ymjncrtg/image/upload/fl_attachment/v1798468516/Michael-Purnomo-cv-eng.pdf" download="Michael-Purnomo-CV.pdf">⬇ Download PDF</a>
+</div>
+<div class="resume-view" id="resumeView">
+<img id="resumeImg" src="https://res.cloudinary.com/ymjncrtg/image/upload/w_1600,q_auto/v1798468516/Michael-Purnomo-cv-eng1.png" alt="Resume Michael Purnomo">
+</div>
+</div>
+</div>
+
 <script>
 
 /* ================================================================
@@ -465,6 +495,11 @@ main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
    github         : .../image/upload/w_200,q_auto/v1798394842/github.png
    canva          : .../image/upload/w_200,q_auto/v1798394842/canva.png
    affinity       : .../image/upload/w_200,q_auto/v1798432454/affinity.png
+   resume (PNG)   : .../image/upload/w_1600,q_auto/v1798468516/Michael-Purnomo-cv-eng1.png
+   resume (PDF)   : .../image/upload/fl_attachment/v1798468516/Michael-Purnomo-cv-eng.pdf
+   PENTING: PDF terupload sebagai resource "image" (bukan raw),
+   karena dari Media Library — jadi path-nya image/upload.
+   fl_attachment = paksa browser download, bukan buka viewer.
    
    MUSIK (6 track, URUTAN TETAP 1→6, habis diulang dari awal):
    1. midnight_margin        : v1798394836
@@ -534,12 +569,6 @@ tx=t.clientX;ty=t.clientY;
 
 
 // ===== MUSIK: tombol ♪ = mute/unmute, lagu BERJALAN TERUS 1→6→1→... =====
-// - Klik ♪ pertama kali: mulai lagu 1 + tombol jadi ♫ (unmuted)
-// - Klik ♪ lagi: pause (mute) + tombol jadi ♪
-// - Klik ♪ lagi: play (unmute) + tombol jadi ♫
-// - Lagu selesai → otomatis lanjut ke track berikutnya
-// - Habis track 6 → ulang dari track 1
-// - TIDAK ADA teks nama lagu, TIDAK ADA skip manual
 
 const musicBtn=document.getElementById('musicBtn');
 const audio=document.getElementById('bgMusic');
@@ -561,7 +590,6 @@ setTrack();
 
 musicBtn.addEventListener('click',()=>{
  if(!started){
-  // klik pertama: mulai lagu + unmute
   started=true;
   muted=false;
   audio.volume=VOLUME;
@@ -570,7 +598,6 @@ musicBtn.addEventListener('click',()=>{
   musicBtn.textContent='♫';
   musicBtn.setAttribute('aria-label','Mute music');
  }else if(muted){
-  // unmute: lanjutkan play
   muted=false;
   audio.volume=VOLUME;
   audio.play();
@@ -578,7 +605,6 @@ musicBtn.addEventListener('click',()=>{
   musicBtn.textContent='♫';
   musicBtn.setAttribute('aria-label','Mute music');
  }else{
-  // mute: pause
   muted=true;
   audio.pause();
   musicBtn.classList.remove('on');
@@ -586,21 +612,57 @@ musicBtn.addEventListener('click',()=>{
   musicBtn.setAttribute('aria-label','Unmute music');
  }
 });
-
-// lagu selesai → lanjut berurutan
 audio.addEventListener('ended',advance);
 
 
-// TUR
+// ===== MODAL RESUME v2: full-bleed + zoom − / % / + =====
+// - Zoom mengubah lebar gambar (100%→300%), area bisa di-scroll
+// - Reset ke 100% tiap kali modal dibuka
+// - Tutup: klik latar luar panel / Esc. Tidak ada ✕, tidak ada judul.
 
-const tourBtn=document.getElementById('tourBtn');
-let tourTimer=null;
-tourBtn.addEventListener('click',()=>{
-clearTimeout(tourTimer);
-tourBtn.classList.add('hidden');
-tourTimer=setTimeout(()=>{
-tourBtn.classList.remove('hidden');
-},27000);
+const resumeBtn=document.getElementById('resumeBtn');
+const resumeLB=document.getElementById('resumeLB');
+const resumePanel=document.getElementById('resumePanel');
+const resumeImg=document.getElementById('resumeImg');
+const resumeView=document.getElementById('resumeView');
+const zoomIn=document.getElementById('zoomIn');
+const zoomOut=document.getElementById('zoomOut');
+const zoomVal=document.getElementById('zoomVal');
+let zoom=1;
+
+function applyZoom(){
+ resumeImg.style.width=(zoom*100)+'%';
+ zoomVal.textContent=Math.round(zoom*100)+'%';
+}
+zoomIn.addEventListener('click',()=>{
+ zoom=Math.min(3,zoom+0.25);
+ applyZoom();
+});
+zoomOut.addEventListener('click',()=>{
+ zoom=Math.max(1,zoom-0.25);
+ applyZoom();
+ if(zoom===1)resumeView.scrollTop=0;
+});
+
+function openResume(){
+ zoom=1;
+ applyZoom();
+ resumeLB.classList.add('open');
+ document.body.style.overflow='hidden';
+}
+function closeResume(){
+ resumeLB.classList.remove('open');
+ document.body.style.overflow='';
+}
+resumeBtn.addEventListener('click',e=>{
+ e.preventDefault();
+ openResume();
+});
+resumeLB.addEventListener('click',e=>{
+ if(!resumePanel.contains(e.target))closeResume();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&resumeLB.classList.contains('open'))closeResume();
 });
 
 
